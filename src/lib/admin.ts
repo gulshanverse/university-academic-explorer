@@ -1,0 +1,2 @@
+import { timingSafeEqual } from 'node:crypto';
+export function requireAdmin(request: Request) { const expected=process.env.ADMIN_API_TOKEN; const received=request.headers.get('x-admin-api-token'); if (!expected || !received) throw new Error('Unauthorized'); const a=Buffer.from(received); const b=Buffer.from(expected); if (a.length!==b.length || !timingSafeEqual(a,b)) throw new Error('Unauthorized'); }

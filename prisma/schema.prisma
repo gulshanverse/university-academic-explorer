@@ -1,14 +1,166 @@
-generator client { provider = "prisma-client-js" }
-datasource db { provider = "postgresql" url = env("DATABASE_URL") }
+generator client {
+  provider = "prisma-client-js"
+}
 
-enum UserRole { STUDENT MODERATOR ADMIN }
-enum SubmissionStatus { PENDING APPROVED REJECTED CORRECTION_REQUESTED }
-model User { id String @id @default(cuid()) email String @unique displayName String? role UserRole @default(STUDENT) createdAt DateTime @default(now()) updatedAt DateTime @updatedAt uploads UploadSubmission[] bookmarks Bookmark[] }
-model School { id String @id @default(cuid()) name String @unique slug String @unique isActive Boolean @default(true) departments Department[] createdAt DateTime @default(now()) updatedAt DateTime @updatedAt }
-model Department { id String @id @default(cuid()) schoolId String name String slug String @unique isActive Boolean @default(true) school School @relation(fields:[schoolId], references:[id]) programmes Programme[] }
-model Programme { id String @id @default(cuid()) departmentId String name String slug String @unique level String? department Department @relation(fields:[departmentId], references:[id]) semesters Semester[] }
-model Semester { id String @id @default(cuid()) programmeId String label String programme Programme @relation(fields:[programmeId], references:[id]) subjects Subject[] }
-model Subject { id String @id @default(cuid()) semesterId String name String code String? semester Semester @relation(fields:[semesterId], references:[id]) documents PYQDocument[] }
-model PYQDocument { id String @id @default(cuid()) subjectId String title String fileKey String fileHash String? examYear Int? examType String? status SubmissionStatus @default(PENDING) downloadCount Int @default(0) subject Subject @relation(fields:[subjectId], references:[id]) submission UploadSubmission? bookmarks Bookmark[] createdAt DateTime @default(now()) updatedAt DateTime @updatedAt @@index([status, examYear]) }
-model UploadSubmission { id String @id @default(cuid()) documentId String @unique contributorId String status SubmissionStatus @default(PENDING) moderationNote String? document PYQDocument @relation(fields:[documentId], references:[id]) contributor User @relation(fields:[contributorId], references:[id]) createdAt DateTime @default(now()) }
-model Bookmark { userId String documentId String user User @relation(fields:[userId], references:[id]) document PYQDocument @relation(fields:[documentId], references:[id]) createdAt DateTime @default(now()) @@id([userId, documentId]) }
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  STUDENT
+  MODERATOR
+  ADMIN
+}
+enum SubmissionStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  CORRECTION_REQUESTED
+}
+
+model User {
+  id String @id @default(cuid())
+  email String @unique
+  displayName String?
+  role UserRole @default(STUDENT)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  uploads UploadSubmission[]
+  bookmarks Bookmark[]
+}
+model University {
+  id String @id @default(cuid())
+  name String @unique
+  slug String @unique
+  sourceUrl String?
+  schools School[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+model School {
+  id String @id @default(cuid())
+  universityId String
+  name String
+  slug String @unique
+  sourceUrl String?
+  isVerified Boolean @default(false)
+  isActive Boolean @default(true)
+  university University @relation(fields: [universityId], references: [id])
+  departments Department[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([universityId, isActive])
+}
+model Department {
+  id String @id @default(cuid())
+  schoolId String
+  name String
+  slug String @unique
+  sourceUrl String?
+  isVerified Boolean @default(false)
+  isActive Boolean @default(true)
+  school School @relation(fields: [schoolId], references: [id])
+  programmes Programme[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([schoolId, isActive])
+}
+model Programme {
+  id String @id @default(cuid())
+  departmentId String
+  name String
+  slug String @unique
+  code String?
+  level String?
+  durationYears Decimal?
+  isVerified Boolean @default(false)
+  isActive Boolean @default(true)
+  department Department @relation(fields: [departmentId], references: [id])
+  academicYears ProgrammeAcademicYear[]
+  semesters Semester[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([departmentId, isActive])
+}
+model AcademicYear {
+  id String @id @default(cuid())
+  label String @unique
+  startYear Int
+  endYear Int
+  isActive Boolean @default(true)
+  programmes ProgrammeAcademicYear[]
+  semesters Semester[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+model ProgrammeAcademicYear {
+  programmeId String
+  academicYearId String
+  programme Programme @relation(fields: [programmeId], references: [id], onDelete: Cascade)
+  academicYear AcademicYear @relation(fields: [academicYearId], references: [id], onDelete: Cascade)
+  @@id([programmeId, academicYearId])
+}
+model Semester {
+  id String @id @default(cuid())
+  programmeId String
+  academicYearId String?
+  number Int
+  label String
+  programme Programme @relation(fields: [programmeId], references: [id], onDelete: Cascade)
+  academicYear AcademicYear? @relation(fields: [academicYearId], references: [id])
+  subjects Subject[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@unique([programmeId, academicYearId, number])
+  @@index([programmeId, number])
+}
+model Subject {
+  id String @id @default(cuid())
+  semesterId String
+  name String
+  code String?
+  credits Decimal?
+  isActive Boolean @default(true)
+  semester Semester @relation(fields: [semesterId], references: [id], onDelete: Cascade)
+  documents PYQDocument[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([semesterId, isActive])
+  @@unique([semesterId, code])
+}
+model PYQDocument {
+  id String @id @default(cuid())
+  subjectId String
+  title String
+  fileKey String
+  fileHash String?
+  examYear Int?
+  examType String?
+  status SubmissionStatus @default(PENDING)
+  downloadCount Int @default(0)
+  subject Subject @relation(fields: [subjectId], references: [id])
+  submission UploadSubmission?
+  bookmarks Bookmark[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([status, examYear])
+}
+model UploadSubmission {
+  id String @id @default(cuid())
+  documentId String @unique
+  contributorId String
+  status SubmissionStatus @default(PENDING)
+  moderationNote String?
+  document PYQDocument @relation(fields: [documentId], references: [id])
+  contributor User @relation(fields: [contributorId], references: [id])
+  createdAt DateTime @default(now())
+}
+model Bookmark {
+  userId String
+  documentId String
+  user User @relation(fields: [userId], references: [id])
+  document PYQDocument @relation(fields: [documentId], references: [id])
+  createdAt DateTime @default(now())
+  @@id([userId, documentId])
+}

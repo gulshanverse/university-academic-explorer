@@ -1,0 +1,4 @@
+import { PrismaClient } from '@prisma/client'; import { GGV_OFFICIAL_SCHOOLS, GGV_OFFICIAL_SOURCE } from '../src/lib/verified-schools';
+const prisma=new PrismaClient();
+async function main(){ const university=await prisma.university.upsert({where:{slug:'guru-ghasidas-vishwavidyalaya'},update:{sourceUrl:GGV_OFFICIAL_SOURCE},create:{name:'Guru Ghasidas Vishwavidyalaya',slug:'guru-ghasidas-vishwavidyalaya',sourceUrl:GGV_OFFICIAL_SOURCE}}); for(const [name,slug] of GGV_OFFICIAL_SCHOOLS){ await prisma.school.upsert({where:{slug},update:{name,sourceUrl:`https://ggu.ac.in/${slug}/departments`,isVerified:true,isActive:true},create:{universityId:university.id,name,slug,sourceUrl:`https://ggu.ac.in/${slug}/departments`,isVerified:true}}); } console.log(`Seeded ${GGV_OFFICIAL_SCHOOLS.length} verified schools from ${GGV_OFFICIAL_SOURCE}`); }
+main().finally(()=>prisma.$disconnect());
