@@ -1,0 +1,3 @@
+import { NextResponse } from 'next/server'; import { prisma } from '@/lib/prisma'; import { academicYearInputSchema } from '@/lib/academic'; import { requireAdmin } from '@/lib/admin'; import { apiError } from '@/lib/api-errors';
+export async function GET(){try{return NextResponse.json({data:await prisma.academicYear.findMany({where:{isActive:true},orderBy:{startYear:'desc'}})});}catch(error){return apiError(error);}}
+export async function POST(request:Request){try{await requireAdmin(request);const data=await prisma.academicYear.create({data:academicYearInputSchema.parse(await request.json())});return NextResponse.json({data},{status:201});}catch(error){return apiError(error);}}

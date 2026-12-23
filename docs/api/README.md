@@ -1,5 +1,7 @@
 # Academic hierarchy API
 
-`GET /api/academic/schools?q=arts&activeOnly=true` returns searchable school records and a `meta.source` field. `GET /api/academic/schools/[slug]` returns a school with active departments. `POST /api/academic/schools` creates a school record after validating the payload with Zod.
+Public reads include `GET /api/academic/schools?q=arts&activeOnly=true`, `GET /api/academic/schools/[slug]`, and collection reads for departments, programmes, academic years, programme-year links, semesters and subjects.
 
-For the current foundation, protected writes require `x-admin-api-token` matching the server-side `ADMIN_API_TOKEN` environment variable. This is a temporary backend protection layer; replace it with session-derived administrator authorization when authentication is implemented. Never expose the token to the browser.
+Protected writes support `POST`, `PATCH`, `DELETE` or safe deactivation across the hierarchy. Every body is validated with Zod. Administrative writes require a trusted server-side session with `role=ADMIN`; unauthenticated requests return `401`, insufficient roles return `403`, duplicates return `409`, and referenced records cannot be destructively deleted.
+
+`AUTH_DEV_BYPASS=true` is a development-only adapter for local UI testing using `x-development-role: ADMIN`. It is disabled in production and does not represent production authentication.

@@ -1,0 +1,2 @@
+import AcademicAdmin from './AcademicAdmin';
+export default function AcademicAdminPage(){ return <main><section className="page-hero compact"><div className="shell"><p className="eyebrow">Administration</p><h1>Academic <em>management.</em></h1><p className="section-copy">Configure verified schools, departments, programmes, academic years, semesters and subjects. Every change is validated and persisted through protected APIs.</p></div></section><AcademicAdmin/></main> }
