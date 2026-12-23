@@ -9,7 +9,7 @@ npm install
 npm run dev
 ```
 
-Open `http://localhost:3000`. Copy `.env.example` to `.env` before connecting PostgreSQL and object storage. The UI uses verified-empty states rather than fabricated academic records or paper counts.
+Open `http://localhost:3000`. Copy `.env.example` to `.env` before connecting PostgreSQL and object storage. For authenticated local testing, set `AUTH_GOOGLE_ID` and `AUTH_GOOGLE_SECRET` for a Google OAuth client and use callback URL `http://localhost:3000/api/auth/callback/google`. The optional `AUTH_DEV_BYPASS=true` adapter is development-only and must remain `false` in production. The UI uses verified-empty states rather than fabricated academic records or paper counts.
 
 ## Quality checks
 
